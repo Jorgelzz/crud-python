@@ -40,17 +40,6 @@ def home():
     return {"status": "ok"}
 
 
-@app.get("/books")
-def get_all_books():
-    conn = get_conn()
-    try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            cur.execute("SELECT * FROM books")
-            return cur.fetchall()
-    finally:
-        conn.close()
-
-
 @app.post("/books/create")
 def create_book(book: BookCreate):
     conn = get_conn()
@@ -66,8 +55,19 @@ def create_book(book: BookCreate):
     return {"message": "Livro cadastrado."}
 
 
+@app.get("/books")
+def read():
+    conn = get_conn()
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM books")
+            return cur.fetchall()
+    finally:
+        conn.close()
+
+
 @app.patch("/books/update/{id}")
-def create_book(book: BookCreate, id):
+def update(book: BookCreate, id):
     conn = get_conn()
 
     try:
